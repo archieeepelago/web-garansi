@@ -842,6 +842,10 @@
                 <span>Donasi Umur Server (👑 Donatur):</span>
                 <span id="billDonationText">+Rp 500</span>
               </div>
+              <div id="billLoyaltyRow" class="hidden flex justify-between text-[#B82555] font-extrabold">
+                <span id="billLoyaltyLabel">🎁 Loyalty Prize:</span>
+                <span id="billLoyaltyText">-Rp 0</span>
+              </div>
               <div class="flex justify-between items-center pt-1 border-t border-dashed border-[#F3B6CD]">
                 <span id="gUnit10" class="print-unit text-[10.5px] font-black text-[#4A2036]">TOTAL PEMBAYARAN:</span>
                 <div id="gUnit11" class="print-unit flex items-center gap-1.5">
@@ -1540,11 +1544,11 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
 
     function resetBillPrintDOM() {
       clearPrintTimers();
-      ['gBand1', 'gBand2', 'gBand3', 'gBand4', 'gBand5'].forEach(id => {
+      ['gBand1', 'gBand2', 'gBand3', 'gBand4', 'gBand5', 'gBand6'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('band-open');
       });
-      for (let i = 1; i <= 15; i++) {
+      for (let i = 1; i <= 18; i++) {
         const u = document.getElementById('gUnit' + i);
         if (u) u.classList.remove('printed');
       }
@@ -1553,11 +1557,11 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     function finishBillPrintImmediately() {
       clearPrintTimers();
       isPrintingBill = false;
-      ['gBand1', 'gBand2', 'gBand3', 'gBand4', 'gBand5'].forEach(id => {
+      ['gBand1', 'gBand2', 'gBand3', 'gBand4', 'gBand5', 'gBand6'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('band-open');
       });
-      for (let i = 1; i <= 15; i++) {
+      for (let i = 1; i <= 18; i++) {
         const u = document.getElementById('gUnit' + i);
         if (u) u.classList.add('printed');
       }
@@ -1603,11 +1607,14 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
           flipUnitState.flipUnitSeconds = '00';
           updateCountdownTick(true);
         } },
-        { ms: 4350, band: 'gBand5', units: ['gUnit14', 'gUnit15'], onRun: () => {
+        { ms: 4350, band: 'gBand5', units: ['gUnit14', 'gUnit15'] },
+        { ms: 4950, band: 'gBand6', units: ['gUnit16'] },
+        { ms: 5350, units: ['gUnit17'] },
+        { ms: 5750, units: ['gUnit18'], onRun: () => {
           isPrintingBill = false;
           if (skipBtn) skipBtn.classList.add('hidden');
           launchConfetti(22);
-          showToast(`Struk & Tiket Garansi ${activeOrder ? activeOrder.orderCode : ''} selesai dicetak! 🌸`, 'camWink');
+          showToast(`Struk, Tiket Garansi & Loyalty Card ${activeOrder ? activeOrder.orderCode : ''} selesai dicetak! 🌸`, 'camWink');
         } }
       ];
 
@@ -2820,6 +2827,9 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
           p1.scrollTop = 0;
           if (typeof p1._resetSmooth === 'function') p1._resetSmooth(0);
         }
+        if (typeof window.ArchieGaransiRefreshLoyalty === 'function' && typeof activeOrder !== 'undefined' && activeOrder) {
+          window.ArchieGaransiRefreshLoyalty(activeOrder);
+        }
       }
     };
     syncHeaderVisibility(0);
@@ -3032,6 +3042,9 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
           card.appendChild(d);
           storePtsEl.appendChild(card);
         });
+        if (typeof window.ArchieGaransiAppendLoyaltyTos === 'function') {
+          window.ArchieGaransiAppendLoyaltyTos(storePtsEl);
+        }
       }
       var ov = document.getElementById('garansiTosOverlay');
       if (ov) {
@@ -4116,6 +4129,471 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
       renderStep();
     });
   };
+})();
+</script>
+
+
+<style id="garansiLoyaltyCss">
+  @keyframes garStampSlam {
+    0%   { opacity: 0; transform: scale(2.85) translateY(-46px) rotate(-22deg); }
+    52%  { opacity: 1; transform: scale(0.78) translateY(5px) rotate(6deg); }
+    74%  { opacity: 1; transform: scale(1.14) translateY(-3px) rotate(-3deg); }
+    88%  { opacity: 1; transform: scale(0.96) translateY(1px) rotate(1deg); }
+    100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+  }
+  @keyframes garStampWiggle {
+    0%, 100% { transform: rotate(-6deg) scale(1); }
+    50%      { transform: rotate(6deg) scale(1.08); }
+  }
+  @keyframes garUnlockPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 8px 22px rgba(216,49,98,0.34); }
+    50%      { transform: scale(1.045); box-shadow: 0 12px 28px rgba(255,92,138,0.5); }
+  }
+  @keyframes garCardSlamShake {
+    0%   { transform: translate(0, 0) scale(1); }
+    20%  { transform: translate(-3px, 4px) scale(0.992); }
+    45%  { transform: translate(3px, -2px) scale(1.006); }
+    70%  { transform: translate(-2px, 2px) scale(0.998); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+  @keyframes garShockRing {
+    0%   { opacity: 0.9; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(2.35); }
+  }
+  @keyframes garSparkFly {
+    0%   { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--tx, 20px), var(--ty, -22px)) scale(1.15) rotate(120deg); }
+  }
+  #gBand6 {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    max-width: 390px !important;
+    box-sizing: border-box !important;
+  }
+  #gBand6.slam-shake {
+    animation: garCardSlamShake 0.24s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  .gar-loy-blur-target {
+    filter: blur(9px);
+    -webkit-filter: blur(9px);
+    transform: scale(0.985);
+    transition: filter 0.42s ease, -webkit-filter 0.42s ease, transform 0.42s ease;
+    pointer-events: none;
+    user-select: none;
+    min-height: 205px;
+  }
+  .gar-loy-blur-target.unlocked {
+    filter: blur(0px);
+    -webkit-filter: blur(0px);
+    transform: scale(1);
+    pointer-events: auto;
+    user-select: auto;
+  }
+  .gar-loy-slot-box {
+    position: relative;
+    overflow: visible !important;
+  }
+  .gar-loy-stamp-filled {
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .gar-loy-stamp-filled.stamped {
+    opacity: 1;
+    animation: garStampSlam 0.46s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  }
+  .gar-loy-stamp-filled.wiggling {
+    opacity: 1;
+    animation: garStampWiggle 1.75s ease-in-out infinite;
+  }
+  .gar-stamp-ring {
+    position: absolute;
+    width: 36px; height: 36px;
+    top: 8px; left: 50%; margin-left: -18px;
+    border-radius: 999px;
+    border: 2.5px solid #FF5C8A;
+    pointer-events: none;
+    animation: garShockRing 0.48s ease-out forwards;
+  }
+  .gar-stamp-spark {
+    position: absolute;
+    top: 18px; left: 50%;
+    font-size: 11px;
+    pointer-events: none;
+    z-index: 15;
+    animation: garSparkFly 0.52s ease-out forwards;
+  }
+  .gar-loy-unlock-btn {
+    animation: garUnlockPulse 2.2s ease-in-out infinite;
+  }
+</style>
+<script>
+// ============================================================================
+// ARCHIE'PELAGO — WEB GARANSI LOYALTY CARD (PRINT REVEAL + FULL BLUR + SLAM!)
+// ============================================================================
+(function() {
+  if (window.__ARCHIE_GARANSI_LOYALTY_INIT__) return;
+  window.__ARCHIE_GARANSI_LOYALTY_INIT__ = true;
+
+  function playStampGedubrakSfx(idx) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var now = ctx.currentTime;
+      // Low punchy thump ("DUK!")
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(165 + (idx * 8), now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.13);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+      // Bright pop sparkle
+      var pop = ctx.createOscillator();
+      var pg = ctx.createGain();
+      pop.type = 'sine';
+      pop.frequency.setValueAtTime(520 + (idx * 55), now + 0.03);
+      pop.frequency.exponentialRampToValueAtTime(880 + (idx * 65), now + 0.14);
+      pg.gain.setValueAtTime(0.11, now + 0.03);
+      pg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      pop.connect(pg);
+      pg.connect(ctx.destination);
+      pop.start(now + 0.03);
+      pop.stop(now + 0.17);
+      setTimeout(function() { try { ctx.close(); } catch (_) {} }, 250);
+    } catch (_) {}
+  }
+
+  function spawnStampImpactFX(slotBox, secEl, idx) {
+    if (secEl) {
+      secEl.classList.remove('slam-shake');
+      void secEl.offsetWidth;
+      secEl.classList.add('slam-shake');
+    }
+    try { if (navigator.vibrate) navigator.vibrate(24); } catch (_) {}
+    playStampGedubrakSfx(idx);
+
+    if (!slotBox) return;
+    var ring = document.createElement('span');
+    ring.className = 'gar-stamp-ring';
+    slotBox.appendChild(ring);
+    setTimeout(function() { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 520);
+
+    var sparks = [
+      { sym: '✦', tx: '-24px', ty: '-22px', col: '#FF5C8A' },
+      { sym: '✨', tx: '24px', ty: '-24px', col: '#F59E0B' },
+      { sym: '★', tx: '-18px', ty: '20px', col: '#D83162' },
+      { sym: '✦', tx: '20px', ty: '18px', col: '#FF85B3' }
+    ];
+    sparks.forEach(function(sp) {
+      var s = document.createElement('span');
+      s.className = 'gar-stamp-spark';
+      s.textContent = sp.sym;
+      s.style.color = sp.col;
+      s.style.setProperty('--tx', sp.tx);
+      s.style.setProperty('--ty', sp.ty);
+      slotBox.appendChild(s);
+      setTimeout(function() { if (s.parentNode) s.parentNode.removeChild(s); }, 560);
+    });
+  }
+
+  function getLoyCfg() {
+    var cms = (window.ArchieLiveCms && (window.ArchieLiveCms.current || (window.ArchieLiveCms.getCached && window.ArchieLiveCms.getCached()))) || window.ARCHIE_DEFAULT_CMS || {};
+    var def = {
+      enabled: true,
+      codePrefix: 'ARCX-',
+      minOrderPrice: 15000,
+      totalStamps: 7,
+      tier1Stamp: 3, tier1Pct: 3, tier1Mode: 'STACK',
+      tier2Stamp: 7, tier2Pct: 10, tier2Mode: 'REPLACE',
+      customCardBgUrl: '',
+      customStampIconUrl: '',
+      garansiUnlockBtnText: '✨ Cek Loyalty Card Akuu~',
+      garansiNearPrizeText: '🔥 Tinggal {remaining} stempel lagi buat dapet Loyalty Prize!! ✨',
+      garansiGotPrizeText: '🎉 Ciee udah dapet prize-nya, thank youu yaa udah sering jajan di Archie\'pelago~ ♡',
+      loyaltyTosTitle: '🎟️ SYARAT & KETENTUAN LOYALTY CARD',
+      loyaltyTosPoints: [
+        { icon: '✨', title: 'Syarat Dapat 1 Stempel', desc: 'Setiap transaksi minimal Rp 15.000 berhak mendapat +1 Stempel Loyalty Card.' },
+        { icon: '✅', title: 'Aktif Setelah PAID', desc: 'Stempel resmi tercatat setelah pembayaran dikonfirmasi LUNAS (PAID) oleh Mimin Archie.' },
+        { icon: '🎁', title: 'Hadiah Stempel ke-3 & ke-7', desc: 'Stempel ke-3 mendapat +3% tambahan di atas Wheel Gacha, dan Stempel ke-7 mendapat 10% OFF menggantikan Wheel Gacha.' },
+        { icon: '🔄', title: 'Putaran Baru & Pembatalan', desc: 'Setelah Stempel ke-7 dipakai, kartu otomatis reset ke putaran baru. Jika pesanan dibatalkan atau Garansi di-VOID, stempel otomatis ditarik kembali.' }
+      ]
+    };
+    return Object.assign({}, def, cms.loyaltyConfig || {});
+  }
+
+  function parseLoyTagsFromPlan(planStr) {
+    var s = String(planStr || '');
+    var mCode = s.match(/\|LOY:([A-Z0-9-]+)/i);
+    var mStamp = s.match(/\|LOY_STAMP:(\d+)/i);
+    var mPrize = s.match(/\|LOY_PRIZE:(\d+)/i);
+    var mPct = s.match(/\|LOY_LPCT:(\d+(?:\.\d+)?)/i);
+    var mAmt = s.match(/\|LOY_LAMT:(\d+(?:\.\d+)?)/i);
+    return {
+      loyaltyCode: mCode ? mCode[1].toUpperCase() : '',
+      stampEarned: mStamp ? Number(mStamp[1]) > 0 : false,
+      prizeTier: mPrize ? Number(mPrize[1]) : 0,
+      discountPct: mPct ? Number(mPct[1]) : 0,
+      discountAmount: mAmt ? Number(mAmt[1]) : 0
+    };
+  }
+
+  function ensureLoyaltyCardMount() {
+    var existing = document.getElementById('gBand6');
+    if (existing) return existing;
+    var anchor = document.getElementById('gBand5') || document.getElementById('printedReceiptCard');
+    if (!anchor || !anchor.parentNode) return null;
+    var sec = document.createElement('section');
+    sec.id = 'gBand6';
+    sec.className = 'print-band shrink-0 w-full max-w-[390px] rounded-[24px] bg-gradient-to-br from-[#FFF9FB] via-[#FFF0F6] to-[#FFE6F0] border-2 border-[#F5B8CE] p-3.5 shadow-md relative overflow-hidden';
+    if (anchor.classList && anchor.classList.contains('band-open')) {
+      sec.classList.add('band-open');
+    }
+    anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+    return sec;
+  }
+
+  var unlockedForKey = '';
+
+  async function renderGaransiLoyaltyForOrder(orderObj) {
+    var cfg = getLoyCfg();
+    var sec = ensureLoyaltyCardMount();
+    if (!sec) return;
+    if (!cfg.enabled || !orderObj) {
+      sec.classList.add('hidden');
+      return;
+    }
+    sec.classList.remove('hidden');
+
+    if (cfg.customCardBgUrl && String(cfg.customCardBgUrl).trim()) {
+      sec.style.backgroundImage = 'linear-gradient(rgba(255,249,251,0.82), rgba(255,240,246,0.86)), url(' + JSON.stringify(String(cfg.customCardBgUrl).trim()) + ')';
+      sec.style.backgroundSize = 'cover';
+      sec.style.backgroundPosition = 'center';
+    } else {
+      sec.style.backgroundImage = '';
+    }
+
+    var rawPlan = String(orderObj.rawPlanLabel || orderObj.plan_label || '');
+    var tagMeta = parseLoyTagsFromPlan(rawPlan);
+    var basePriceVal = Number(orderObj.basePrice || orderObj.base_price || 0);
+    var isOrderPaid = String(orderObj.status || '').toUpperCase() === 'PAID';
+    var isVoid = String(orderObj.warrantyStatus || '').toUpperCase() === 'VOID';
+    var inferredStamp = (!isVoid && (tagMeta.stampEarned || (isOrderPaid && basePriceVal >= Number(cfg.minOrderPrice || 15000))));
+    var defaultPrefix = String(cfg.codePrefix || 'ARCX-').toUpperCase();
+    if (!defaultPrefix.endsWith('-')) defaultPrefix += '-';
+
+    var loyData = {
+      loyalty_code: orderObj.loyalty_code || tagMeta.loyaltyCode || (defaultPrefix + 'ARCH'),
+      stamps_current: inferredStamp ? 1 : 0,
+      stamps_lifetime: inferredStamp ? 1 : 0,
+      prizes_claimed: tagMeta.prizeTier > 0 ? 1 : 0,
+      order_prize_applied: Boolean(orderObj.loyalty_prize_applied) || tagMeta.prizeTier > 0,
+      order_prize_tier: Number(orderObj.loyalty_prize_tier || tagMeta.prizeTier || 0),
+      order_discount_pct: Number(orderObj.loyalty_discount_pct || tagMeta.discountPct || 0),
+      order_discount_amount: Number(orderObj.loyalty_discount_amount || tagMeta.discountAmount || 0)
+    };
+
+    try {
+      var codeStr = orderObj.orderCode || orderObj.order_code || '';
+      if (codeStr && typeof getSupabaseClient === 'function') {
+        var sb = getSupabaseClient();
+        if (sb && typeof sb.rpc === 'function') {
+          var rpcRes = await sb.rpc('get_loyalty_card_for_order', { p_order_code: codeStr });
+          if (rpcRes && rpcRes.data && rpcRes.data.found) {
+            var d = rpcRes.data;
+            if (d.loyalty_code) loyData.loyalty_code = d.loyalty_code;
+            loyData.stamps_current = Number(d.stamps_current || 0);
+            loyData.stamps_lifetime = Number(d.stamps_lifetime || 0);
+            loyData.prizes_claimed = Number(d.prizes_claimed || 0);
+            if (d.order_prize_applied) {
+              loyData.order_prize_applied = true;
+              loyData.order_prize_tier = Number(d.order_prize_tier || loyData.order_prize_tier || 0);
+              loyData.order_discount_pct = Number(d.order_discount_pct || loyData.order_discount_pct || 0);
+              loyData.order_discount_amount = Number(d.order_discount_amount || loyData.order_discount_amount || 0);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    var billRow = document.getElementById('billLoyaltyRow');
+    var billLbl = document.getElementById('billLoyaltyLabel');
+    var billTxt = document.getElementById('billLoyaltyText');
+    if (billRow && billLbl && billTxt) {
+      if (loyData.order_prize_applied && loyData.order_discount_amount > 0) {
+        var tierStr = loyData.order_prize_tier === (cfg.tier2Stamp || 7) ? '#7' : ('#' + (loyData.order_prize_tier || 3));
+        billLbl.textContent = '🎁 Loyalty Prize (' + tierStr + ' • ' + (loyData.order_discount_pct || 0) + '%):';
+        billTxt.textContent = '-Rp ' + Number(loyData.order_discount_amount || 0).toLocaleString('id-ID');
+        billRow.classList.remove('hidden');
+      } else {
+        billRow.classList.add('hidden');
+      }
+    }
+
+    var totalSlots = Number(cfg.totalStamps || 7);
+    var t1 = Number(cfg.tier1Stamp || 3);
+    var t2 = Number(cfg.tier2Stamp || 7);
+    var filledCount = Math.max(0, Math.min(totalSlots, Number(loyData.stamps_current || 0)));
+
+    var bubbleMsg = '';
+    if (loyData.order_prize_applied || filledCount === t1 || filledCount === t2) {
+      bubbleMsg = String(cfg.garansiGotPrizeText || "🎉 Ciee udah dapet prize-nya, thank youu yaa udah sering jajan di Archie'pelago~ ♡");
+    } else if (filledCount === 0) {
+      bubbleMsg = '✨ Yuk mulai kumpulin stempel Loyalty! Minimal belanja Rp ' + Number(cfg.minOrderPrice || 15000).toLocaleString('id-ID') + ' dapet +1 stempel~';
+    } else {
+      var nextTarget = filledCount < t1 ? t1 : t2;
+      var rem = Math.max(1, nextTarget - filledCount);
+      var prizeLabel = nextTarget === t2 ? ('Grand Prize ' + (cfg.tier2Pct || 10) + '% OFF') : ('Mini Prize +' + (cfg.tier1Pct || 3) + '%');
+      bubbleMsg = String(cfg.garansiNearPrizeText || '🔥 Tinggal {remaining} stempel lagi buat dapet Loyalty Prize!! ✨')
+        .replace(/\{remaining\}/gi, String(rem)) + ' (' + prizeLabel + ')';
+    }
+
+    var customStampImg = (cfg.customStampIconUrl && String(cfg.customStampIconUrl).trim()) ? String(cfg.customStampIconUrl).trim() : '';
+    var slotsHtml = '';
+    for (var s = 1; s <= totalSlots; s++) {
+      var isFilled = s <= filledCount;
+      var isTier1 = s === t1;
+      var isTier2 = s === t2;
+      var badgeTag = isTier2 ? ('👑 ' + (cfg.tier2Pct || 10) + '%') : (isTier1 ? ('🎁 +' + (cfg.tier1Pct || 3) + '%') : ('#' + s));
+      var stampInner = isFilled
+        ? (customStampImg ? ('<img src="' + customStampImg + '" alt="Stamp" class="w-6 h-6 object-contain" />') : '🐰')
+        : (isTier2 ? '👑' : (isTier1 ? '🎁' : '•'));
+      slotsHtml +=
+        '<div class="gar-loy-slot-box w-[74px] flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl border-2 ' +
+          (isFilled ? 'bg-white border-[#FF85B3] shadow-sm' : (isTier1 || isTier2 ? 'bg-[#FFF7E6] border-dashed border-[#F59E0B]' : 'bg-white/75 border-dashed border-[#F5C2D7]')) +
+        '">' +
+          '<div data-loy-stamp-slot="' + s + '" class="w-9 h-9 rounded-full flex items-center justify-center text-base overflow-hidden ' +
+            (isFilled ? 'gar-loy-stamp-filled bg-gradient-to-br from-[#FF5C8A] to-[#D83162] text-white shadow-sm' : 'bg-[#FFF0F6] text-[#C89AB0]') +
+          '">' + stampInner + '</div>' +
+          '<span class="mt-1 text-[8.5px] font-black leading-none ' + (isTier1 || isTier2 ? 'text-[#B82555]' : 'text-[#8E5670]') + '">' + badgeTag + '</span>' +
+        '</div>';
+    }
+
+    var orderKey = String(orderObj.orderCode || orderObj.order_code || 'ARC');
+    var alreadyUnlocked = (unlockedForKey === orderKey);
+    var alreadyPrinted = sec.classList.contains('band-open') && (typeof isPrintingBill === 'undefined' || !isPrintingBill);
+    var unitCls = alreadyPrinted ? 'print-unit printed' : 'print-unit';
+
+    sec.innerHTML =
+      '<div class="relative">' +
+        '<div id="garansiLoyaltyBlurTarget" class="gar-loy-blur-target ' + (alreadyUnlocked ? 'unlocked ' : '') + 'space-y-2.5">' +
+          '<div id="gUnit16" class="' + unitCls + ' flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="text-[11px] font-black text-[#4A2036] tracking-wide">🎟️ LOYALTY CARD ARCHIE\'PELAGO</div>' +
+              '<div class="text-[10px] font-bold text-[#8E5670]">Kode: <strong class="font-mono text-[#D83162]">' + loyData.loyalty_code + '</strong> • ' + filledCount + '/' + totalSlots + ' Stempel</div>' +
+            '</div>' +
+            '<span class="shrink-0 px-2.5 py-1 rounded-full bg-[#4A2036] text-[#FFE066] text-[9.5px] font-black">' + loyData.stamps_lifetime + ' Total ✦</span>' +
+          '</div>' +
+          '<div id="gUnit17" class="' + unitCls + ' flex flex-wrap items-center justify-center gap-2">' + slotsHtml + '</div>' +
+          '<div id="gUnit18" class="' + unitCls + ' space-y-2">' +
+            '<div class="rounded-2xl px-3 py-2 bg-white/95 border border-[#F5B8CE] text-[10.5px] font-extrabold text-[#9B2358] text-center shadow-xs leading-snug">' + bubbleMsg + '</div>' +
+            '<div class="flex flex-wrap items-center justify-center gap-2">' +
+              '<button id="garansiCopyLoyCodeBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#D83162] text-[#FFE066] text-[10px] font-black cursor-pointer transition">📋 Salin Kode Loyalty (' + loyData.loyalty_code + ')</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        (alreadyUnlocked ? '' : (
+          '<div id="garansiLoyaltyUnlockOverlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl bg-[#FFF5F8]/35">' +
+            '<button id="garansiLoyaltyUnlockBtn" type="button" class="gar-loy-unlock-btn px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#D83162] to-[#FF5C8A] text-white text-xs font-black border-2 border-white cursor-pointer">' +
+              String(cfg.garansiUnlockBtnText || '✨ Cek Loyalty Card Akuu~') +
+            '</button>' +
+          '</div>'
+        )) +
+      '</div>';
+
+    if (alreadyUnlocked) {
+      sec.querySelectorAll('.gar-loy-stamp-filled').forEach(function(el) {
+        el.classList.add('wiggling');
+      });
+    }
+
+    var unlockBtn = document.getElementById('garansiLoyaltyUnlockBtn');
+    if (unlockBtn) {
+      unlockBtn.addEventListener('click', function() {
+        unlockedForKey = orderKey;
+        var ov = document.getElementById('garansiLoyaltyUnlockOverlay');
+        var target = document.getElementById('garansiLoyaltyBlurTarget');
+        if (ov) {
+          ov.style.transition = 'opacity 0.3s ease';
+          ov.style.opacity = '0';
+          setTimeout(function() { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 320);
+        }
+        if (target) target.classList.add('unlocked');
+
+        // Staggered GEDUBRAK slam one-by-one -> shockwave + card shake + thump SFX -> then all wiggle!
+        var filledEls = sec.querySelectorAll('.gar-loy-stamp-filled');
+        filledEls.forEach(function(el, idx) {
+          var dropMs = 200 + idx * 260;
+          setTimeout(function() {
+            el.classList.add('stamped');
+            // Trigger impact right when stamp hits the card (~210ms into animation)
+            setTimeout(function() {
+              spawnStampImpactFX(el.closest('.gar-loy-slot-box'), sec, idx);
+            }, 210);
+          }, dropMs);
+        });
+        var totalAnimMs = 200 + filledEls.length * 260 + 560;
+        setTimeout(function() {
+          filledEls.forEach(function(el) {
+            el.classList.remove('stamped');
+            el.classList.add('wiggling');
+          });
+          if (filledEls.length > 0 && typeof launchConfetti === 'function') {
+            launchConfetti(18);
+          }
+        }, totalAnimMs);
+      });
+    }
+
+    var copyLoyBtn = document.getElementById('garansiCopyLoyCodeBtn');
+    if (copyLoyBtn) {
+      copyLoyBtn.addEventListener('click', function() {
+        try { navigator.clipboard.writeText(loyData.loyalty_code); } catch (_) {}
+        if (typeof showToast === 'function') {
+          showToast('📋 Kode Loyalty ' + loyData.loyalty_code + ' tersalin! Bisa dipakai di HP lain juga yaa~ ✨', 'camHappy');
+        }
+      });
+    }
+  }
+
+  window.ArchieGaransiRefreshLoyalty = renderGaransiLoyaltyForOrder;
+
+  window.ArchieGaransiAppendLoyaltyTos = function(storePtsEl) {
+    var tosContainer = storePtsEl || document.getElementById('gTosStorePoints');
+    if (!tosContainer) return;
+    var existing = document.getElementById('garansiLoyaltyTosBlock');
+    if (existing) existing.remove();
+    var cfg = getLoyCfg();
+    var wrap = document.createElement('div');
+    wrap.id = 'garansiLoyaltyTosBlock';
+    wrap.className = 'pt-3 mt-3 border-t-2 border-dashed border-[#D83162]/45 space-y-2';
+    wrap.innerHTML =
+      '<div class="flex items-center justify-center"><span class="px-3 py-1 rounded-full bg-gradient-to-r from-[#D83162] to-[#FF5C8A] text-white text-[10px] font-black tracking-wide shadow-xs">' + String(cfg.loyaltyTosTitle || '🎟️ SYARAT & KETENTUAN LOYALTY CARD') + '</span></div>' +
+      (cfg.loyaltyTosPoints || []).map(function(pt) {
+        return '<div class="p-2.5 rounded-2xl bg-gradient-to-r from-[#FFF5F8] to-[#FFF9EE] border border-[#F5B8CE] space-y-0.5">' +
+          '<div class="text-[10.5px] font-black text-[#B82555]">' + (pt.icon || '🎟️') + ' ' + (pt.title || '') + '</div>' +
+          '<div class="text-[10px] font-bold text-[#6D3B53] leading-relaxed">' + (pt.desc || '') + '</div>' +
+        '</div>';
+      }).join('');
+    tosContainer.appendChild(wrap);
+  };
+
+  var lastSig = '';
+  setInterval(function() {
+    try {
+      if (typeof activeOrder !== 'undefined' && activeOrder && activeOrder.orderCode) {
+        var sig = String(activeOrder.orderCode) + '|' + String(activeOrder.rawPlanLabel || '') + '|' + String(activeOrder.status || '');
+        if (sig !== lastSig) {
+          lastSig = sig;
+          renderGaransiLoyaltyForOrder(activeOrder);
+        }
+      }
+    } catch (_) {}
+  }, 550);
 })();
 </script>
 
