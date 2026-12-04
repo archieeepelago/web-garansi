@@ -4135,92 +4135,99 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
 
 <style id="garansiLoyaltyCss">
   @keyframes garStampSlam {
-    0%   { opacity: 0; transform: scale(2.6) translateY(-34px) rotate(-18deg); }
-    52%  { opacity: 1; transform: scale(0.84) translateY(3px) rotate(5deg); }
-    74%  { opacity: 1; transform: scale(1.1) translateY(-2px) rotate(-2deg); }
+    0%   { opacity: 0; transform: scale(2.5) translateY(-30px) rotate(-16deg); }
+    54%  { opacity: 1; transform: scale(0.86) translateY(3px) rotate(4deg); }
+    78%  { opacity: 1; transform: scale(1.08) translateY(-1px) rotate(-2deg); }
     100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
   }
   @keyframes garStampWiggle {
-    0%, 100% { transform: rotate(-4.5deg) scale(1); }
-    50%      { transform: rotate(4.5deg) scale(1.05); }
+    0%, 100% { transform: rotate(-4deg) scale(1); }
+    50%      { transform: rotate(4deg) scale(1.045); }
   }
   @keyframes garUnlockPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 6px 18px rgba(216,49,98,0.28); }
-    50%      { transform: scale(1.04); box-shadow: 0 10px 24px rgba(255,92,138,0.44); }
+    0%, 100% { transform: scale(1); box-shadow: 0 6px 16px rgba(216,49,98,0.26); }
+    50%      { transform: scale(1.035); box-shadow: 0 9px 22px rgba(255,92,138,0.4); }
   }
   @keyframes garCardSlamShake {
-    0%   { transform: translate(0, 0) scale(1); }
-    20%  { transform: translate(-3px, 3px) scale(0.992); }
-    45%  { transform: translate(3px, -2px) scale(1.005); }
-    70%  { transform: translate(-2px, 2px) scale(0.998); }
-    100% { transform: translate(0, 0) scale(1); }
+    0%   { transform: translate3d(0, 0, 0); }
+    25%  { transform: translate3d(-2.5px, 2.5px, 0); }
+    55%  { transform: translate3d(2.5px, -1.5px, 0); }
+    80%  { transform: translate3d(-1.5px, 1px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
   }
   @keyframes garShockRing {
-    0%   { opacity: 0.9; transform: translate(-50%,-50%) scale(0.4); }
-    100% { opacity: 0; transform: translate(-50%,-50%) scale(2.2); }
+    0%   { opacity: 0.88; transform: translate(-50%,-50%) scale(0.4); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(2.1); }
   }
   @keyframes garSparkFly {
     0%   { opacity: 1; transform: translate(-50%,-50%) scale(0.7) rotate(0deg); }
-    100% { opacity: 0; transform: translate(calc(-50% + var(--tx, 18px)), calc(-50% + var(--ty, -18px))) scale(1.15) rotate(120deg); }
-  }
-  @keyframes garRelaxedFlipIn {
-    0%   { transform: translateY(0px) scale(1) rotateY(0deg); }
-    24%  { transform: translateY(-12px) scale(1.04) rotateY(32deg); }
-    50%  { transform: translateY(-16px) scale(1.06) rotateY(90deg); }
-    78%  { transform: translateY(4px) scale(0.985) rotateY(188deg); }
-    100% { transform: translateY(0px) scale(1) rotateY(180deg); }
-  }
-  @keyframes garSoftShimmer {
-    0%   { transform: translateX(-150%) skewX(-22deg); }
-    100% { transform: translateX(260%) skewX(-22deg); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--tx, 18px)), calc(-50% + var(--ty, -18px))) scale(1.1) rotate(110deg); }
   }
   #gBand6 {
     flex-shrink: 0 !important;
     width: 100% !important;
     max-width: 390px !important;
     box-sizing: border-box !important;
-    perspective: 1200px;
   }
-  #gBand6.slam-shake {
-    animation: garCardSlamShake 0.24s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  #gBand6.slam-shake .gar-loy-scene {
+    animation: garCardSlamShake 0.22s cubic-bezier(0.36, 0.07, 0.19, 0.97);
   }
-  .gar-loy-flip-stage {
-    position: relative;
-    width: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform;
-  }
-  .gar-loy-flip-stage.is-flipping {
-    animation: garRelaxedFlipIn 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  .gar-loy-flip-stage.is-open {
-    transform: rotateY(180deg);
-  }
-  .gar-loy-card-frame {
-    position: relative;
+  /* True GPU 3D Flip Stage: fixed 1050/600 aspect ratio, zero layout jump */
+  .gar-loy-scene {
     width: 100%;
     aspect-ratio: 1050 / 600;
+    perspective: 1100px;
+    -webkit-perspective: 1100px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gar-loy-flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transform: rotateY(0deg);
+    transition: transform 0.78s cubic-bezier(0.34, 1.12, 0.44, 1);
+    will-change: transform;
+  }
+  .gar-loy-flip-inner.is-open {
+    transform: rotateY(180deg);
+  }
+  .gar-loy-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     border-radius: 22px;
     overflow: hidden;
     border: 2px solid #F5B8CE;
-    box-shadow: 0 14px 30px rgba(74, 32, 54, 0.18);
-    background-size: cover;
-    background-position: center;
+    box-shadow: 0 12px 28px rgba(74, 32, 54, 0.16);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: #FFF5F8;
   }
   .gar-loy-face-back {
-    transform: rotateY(0deg) translateZ(2px);
-    cursor: pointer;
+    transform: rotateY(0deg) translateZ(1px);
+    -webkit-transform: rotateY(0deg) translateZ(1px);
   }
-  .gar-loy-face-front-wrap {
-    transform: rotateY(180deg) translateZ(2px);
+  .gar-loy-face-front {
+    transform: rotateY(180deg) translateZ(1px);
+    -webkit-transform: rotateY(180deg) translateZ(1px);
   }
-  .gar-loy-shimmer {
-    position: absolute; top: 0; left: 0;
-    width: 42%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
-    pointer-events: none;
-    animation: garSoftShimmer 3.4s ease-in-out infinite;
+  .gar-loy-info-panel {
+    margin-top: 8px;
+    opacity: 0;
+    transform: translateY(-6px);
+    max-height: 0px;
+    overflow: hidden;
+    transition: opacity 0.45s ease 0.15s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, max-height 0.5s ease;
+  }
+  .gar-loy-info-panel.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 220px;
   }
   .gar-bunny-slot {
     position: absolute;
@@ -4231,7 +4238,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     width: 100%; height: 100%;
     object-fit: contain;
     opacity: 0;
-    filter: drop-shadow(0 2px 4px rgba(136, 19, 55, 0.18));
+    filter: drop-shadow(0 2px 4px rgba(136, 19, 55, 0.16));
     will-change: transform, opacity;
   }
   .gar-bunny-stamp-img.stamped {
@@ -4240,7 +4247,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
   }
   .gar-bunny-stamp-img.wiggling {
     opacity: 1;
-    animation: garStampWiggle 1.8s ease-in-out infinite;
+    animation: garStampWiggle 1.85s ease-in-out infinite;
   }
   .gar-bunny-prize-lbl {
     position: absolute;
@@ -4258,7 +4265,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     border: 2.5px solid #FF5C8A;
     pointer-events: none;
     z-index: 12;
-    animation: garShockRing 0.48s ease-out forwards;
+    animation: garShockRing 0.46s ease-out forwards;
   }
   .gar-stamp-spark {
     position: absolute;
@@ -4266,7 +4273,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     font-size: 11px;
     pointer-events: none;
     z-index: 15;
-    animation: garSparkFly 0.52s ease-out forwards;
+    animation: garSparkFly 0.5s ease-out forwards;
   }
   .gar-loy-unlock-btn {
     animation: garUnlockPulse 2.3s ease-in-out infinite;
@@ -4540,32 +4547,31 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     var unitCls = alreadyPrinted ? 'print-unit printed' : 'print-unit';
 
     sec.innerHTML =
-      '<div id="garansiLoyaltyFlipStage" class="gar-loy-flip-stage ' + (alreadyUnlocked ? 'is-open' : '') + '">' +
-        // BACK FACE: User custom 1.png ("Loyalty Card" + Sparxie polka-dot ribbon)
-        '<div id="garansiLoyaltyBackFace" class="gar-loy-card-frame gar-loy-face-back" style="' + (alreadyUnlocked ? 'display:none;' : '') + '">' +
-          '<img src="' + cardBackSrc + '" alt="Loyalty Card Cover" class="w-full h-full object-cover block select-none pointer-events-none" />' +
-          '<div class="gar-loy-shimmer"></div>' +
-          '<div id="gUnit16" class="' + unitCls + ' absolute inset-x-0 bottom-3 flex justify-center z-10 px-3">' +
-            '<button id="garansiLoyaltyUnlockBtn" type="button" class="gar-loy-unlock-btn px-4 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#D83162] border-2 border-[#F5B8CE] text-[11px] font-black shadow-lg cursor-pointer">' +
-              String(cfg.garansiUnlockBtnText || '✨ Buka Loyalty Card Akuu~') +
-            '</button>' +
+      '<div id="gUnit16" class="' + unitCls + ' gar-loy-scene">' +
+        '<div id="garansiLoyaltyFlipStage" class="gar-loy-flip-inner ' + (alreadyUnlocked ? 'is-open' : '') + '">' +
+          '<div class="gar-loy-face gar-loy-face-back">' +
+            '<img src="' + cardBackSrc + '" alt="Loyalty Card Cover" class="w-full h-full object-cover block select-none pointer-events-none" />' +
+            '<div class="absolute inset-x-0 bottom-2.5 flex justify-center z-10 px-3">' +
+              '<button id="garansiLoyaltyUnlockBtn" type="button" class="gar-loy-unlock-btn px-4 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#D83162] border-2 border-[#F5B8CE] text-[11px] font-black shadow-md cursor-pointer">' +
+                String(cfg.garansiUnlockBtnText || '✨ Buka Loyalty Card Akuu~') +
+              '</button>' +
+            '</div>' +
           '</div>' +
-        '</div>' +
-        // FRONT FACE: User custom 2.png ("Dearest, Customer" + 7 exact bunny slots) + bottom info strip
-        '<div id="garansiLoyaltyFrontFace" class="gar-loy-face-front-wrap space-y-2" style="' + (alreadyUnlocked ? '' : 'display:none;') + '">' +
-          '<div id="gUnit17" class="' + unitCls + ' gar-loy-card-frame">' +
+          '<div id="gUnit17" class="' + unitCls + ' gar-loy-face gar-loy-face-front">' +
             '<img src="' + cardFrontSrc + '" alt="Loyalty Card Stamps" class="w-full h-full object-cover block select-none pointer-events-none" />' +
             bunnyOverlaysHtml +
           '</div>' +
-          '<div id="gUnit18" class="' + unitCls + ' rounded-[20px] bg-gradient-to-br from-[#FFF9FB] to-[#FFF0F6] border border-[#F5B8CE] p-2.5 space-y-2 shadow-sm">' +
-            '<div class="flex items-center justify-between gap-2 text-[10px]">' +
-              '<span class="font-bold text-[#8E5670]">Kode: <strong class="font-mono text-[#D83162]">' + loyData.loyalty_code + '</strong> • ' + filledCount + '/' + totalSlots + ' Stempel</span>' +
-              '<span class="px-2 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[9px] font-black">' + loyData.stamps_lifetime + ' Total ✦</span>' +
-            '</div>' +
-            '<div class="rounded-xl px-2.5 py-1.5 bg-white border border-[#F5C2D7] text-[10px] font-extrabold text-[#9B2358] text-center leading-snug">' + bubbleMsg + '</div>' +
-            '<div class="flex justify-center">' +
-              '<button id="garansiCopyLoyCodeBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#D83162] text-[#FFE066] text-[10px] font-black cursor-pointer transition">📋 Salin Kode Loyalty (' + loyData.loyalty_code + ')</button>' +
-            '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="garansiLoyaltyInfoPanel" class="gar-loy-info-panel ' + (alreadyUnlocked ? 'is-visible' : '') + '">' +
+        '<div id="gUnit18" class="' + unitCls + ' rounded-[20px] bg-gradient-to-br from-[#FFF9FB] to-[#FFF0F6] border border-[#F5B8CE] p-2.5 space-y-2 shadow-sm">' +
+          '<div class="flex items-center justify-between gap-2 text-[10px]">' +
+            '<span class="font-bold text-[#8E5670]">Kode: <strong class="font-mono text-[#D83162]">' + loyData.loyalty_code + '</strong> • ' + filledCount + '/' + totalSlots + ' Stempel</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[9px] font-black">' + loyData.stamps_lifetime + ' Total ✦</span>' +
+          '</div>' +
+          '<div class="rounded-xl px-2.5 py-1.5 bg-white border border-[#F5C2D7] text-[10px] font-extrabold text-[#9B2358] text-center leading-snug">' + bubbleMsg + '</div>' +
+          '<div class="flex justify-center">' +
+            '<button id="garansiCopyLoyCodeBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#D83162] text-[#FFE066] text-[10px] font-black cursor-pointer transition">📋 Salin Kode Loyalty (' + loyData.loyalty_code + ')</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -4576,52 +4582,51 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
       });
     }
 
-    function triggerRelaxed3DFlip() {
-      if (unlockedForKey === orderKey) return;
-      unlockedForKey = orderKey;
-      var stage = document.getElementById('garansiLoyaltyFlipStage');
-      var backF = document.getElementById('garansiLoyaltyBackFace');
-      var frontF = document.getElementById('garansiLoyaltyFrontFace');
-      if (!stage || !backF || !frontF) return;
+    var sceneEl = sec.querySelector('.gar-loy-scene');
+    if (sceneEl) {
+      sceneEl.addEventListener('click', function() {
+        var stage = document.getElementById('garansiLoyaltyFlipStage');
+        var infoPanel = document.getElementById('garansiLoyaltyInfoPanel');
+        if (!stage) return;
 
-      playSoftFlipSfx();
-      stage.classList.add('is-flipping');
+        if (unlockedForKey !== orderKey) {
+          unlockedForKey = orderKey;
+          playSoftFlipSfx();
+          var u17 = document.getElementById('gUnit17');
+          var u18 = document.getElementById('gUnit18');
+          if (u17) u17.classList.add('printed');
+          if (u18) u18.classList.add('printed');
+          stage.classList.add('is-open');
+          if (infoPanel) infoPanel.classList.add('is-visible');
 
-      setTimeout(function() {
-        backF.style.display = 'none';
-        frontF.style.display = 'block';
-        frontF.querySelectorAll('.print-unit').forEach(function(u) { u.classList.add('printed'); });
-      }, 410);
-
-      setTimeout(function() {
-        stage.classList.remove('is-flipping');
-        stage.classList.add('is-open');
-
-        var filledEls = sec.querySelectorAll('.gar-bunny-stamp-img');
-        filledEls.forEach(function(el, idx) {
-          var dropMs = 120 + idx * 250;
           setTimeout(function() {
-            el.classList.add('stamped');
+            var filledEls = sec.querySelectorAll('.gar-bunny-stamp-img');
+            filledEls.forEach(function(el, idx) {
+              var dropMs = idx * 230;
+              setTimeout(function() {
+                el.classList.add('stamped');
+                setTimeout(function() {
+                  spawnStampImpactFX(el.closest('.gar-bunny-slot'), sec, idx);
+                }, 190);
+              }, dropMs);
+            });
+            var totalAnimMs = filledEls.length * 230 + 480;
             setTimeout(function() {
-              spawnStampImpactFX(el.closest('.gar-bunny-slot'), sec, idx);
-            }, 200);
-          }, dropMs);
-        });
-        var totalAnimMs = 120 + filledEls.length * 250 + 520;
-        setTimeout(function() {
-          filledEls.forEach(function(el) {
-            el.classList.remove('stamped');
-            el.classList.add('wiggling');
-          });
-          if (filledEls.length > 0 && typeof launchConfetti === 'function') {
-            launchConfetti(18);
-          }
-        }, totalAnimMs);
-      }, 830);
+              filledEls.forEach(function(el) {
+                el.classList.remove('stamped');
+                el.classList.add('wiggling');
+              });
+              if (filledEls.length > 0 && typeof launchConfetti === 'function') {
+                launchConfetti(18);
+              }
+            }, totalAnimMs);
+          }, 760);
+        } else {
+          playSoftFlipSfx();
+          stage.classList.toggle('is-open');
+        }
+      });
     }
-
-    var backFaceEl = document.getElementById('garansiLoyaltyBackFace');
-    if (backFaceEl) backFaceEl.addEventListener('click', triggerRelaxed3DFlip);
 
     var copyLoyBtn = document.getElementById('garansiCopyLoyCodeBtn');
     if (copyLoyBtn) {
