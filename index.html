@@ -3936,6 +3936,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     function applyCmsConfigToGaransi(cfg) {
       if (!cfg) return;
       liveCms = cfg;
+      if (window.ArchieLiveCms) window.ArchieLiveCms.current = cfg;
       var gui = cfg.garansiUi || {};
       var setText = function(id, val) {
         var el = document.getElementById(id);
@@ -3948,9 +3949,19 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
       setText('bottomFeedbackHeading', gui.bottomFeedbackTitle);
       setText('submitBottomTicketFeedbackBtn', gui.bottomFeedbackBtnText);
       setText('saveReceiptImageBtn', gui.saveBtnText);
+      setText('garansiTosBtnLabel', gui.tosBtnLabel);
+      setText('txtBillHeaderBadge', gui.receiptHeaderTitle);
+      var fpVal = document.getElementById('billFirstPrintedVal');
+      if (fpVal && fpVal.previousElementSibling && gui.firstPrintedLabel) {
+        fpVal.previousElementSibling.textContent = gui.firstPrintedLabel;
+      }
       var fbTa = document.getElementById('garansiBottomFeedbackInput');
       if (fbTa && gui.bottomFeedbackPlaceholder) fbTa.placeholder = gui.bottomFeedbackPlaceholder;
-      if (typeof activeOrder !== 'undefined' && activeOrder) renderWarrantyStampAndActions(activeOrder);
+      if (typeof window.ArchieGaransiAppendLoyaltyTos === 'function') window.ArchieGaransiAppendLoyaltyTos();
+      if (typeof activeOrder !== 'undefined' && activeOrder) {
+        renderWarrantyStampAndActions(activeOrder);
+        if (typeof window.ArchieGaransiRefreshLoyalty === 'function') window.ArchieGaransiRefreshLoyalty(activeOrder);
+      }
     }
 
     applyCmsConfigToGaransi(liveCms);
