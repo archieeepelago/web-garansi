@@ -4168,6 +4168,19 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     width: 100% !important;
     max-width: 390px !important;
     box-sizing: border-box !important;
+    transform: none !important;
+  }
+  #gBand6.print-band.band-open {
+    max-height: 620px !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+  #gBand6 .gar-loy-unit-fade {
+    opacity: 0;
+    transition: opacity 0.42s ease;
+  }
+  #gBand6 .gar-loy-unit-fade.printed {
+    opacity: 1;
   }
   #gBand6.slam-shake .gar-loy-scene {
     animation: garCardSlamShake 0.22s cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -4189,11 +4202,13 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     transform-style: preserve-3d;
     -webkit-transform-style: preserve-3d;
     transform: rotateY(0deg);
+    -webkit-transform: rotateY(0deg);
     transition: transform 0.78s cubic-bezier(0.34, 1.12, 0.44, 1);
     will-change: transform;
   }
   .gar-loy-flip-inner.is-open {
     transform: rotateY(180deg);
+    -webkit-transform: rotateY(180deg);
   }
   .gar-loy-face {
     position: absolute;
@@ -4209,12 +4224,18 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     background: #FFF5F8;
   }
   .gar-loy-face-back {
-    transform: rotateY(0deg) translateZ(1px);
-    -webkit-transform: rotateY(0deg) translateZ(1px);
+    transform: rotateY(0deg) translateZ(1px) !important;
+    -webkit-transform: rotateY(0deg) translateZ(1px) !important;
   }
   .gar-loy-face-front {
-    transform: rotateY(180deg) translateZ(1px);
-    -webkit-transform: rotateY(180deg) translateZ(1px);
+    transform: rotateY(180deg) translateZ(1px) !important;
+    -webkit-transform: rotateY(180deg) translateZ(1px) !important;
+  }
+  .gar-loy-flip-inner.is-open .gar-loy-face-back {
+    pointer-events: none;
+  }
+  .gar-loy-flip-inner:not(.is-open) .gar-loy-face-front {
+    pointer-events: none;
   }
   .gar-loy-info-panel {
     margin-top: 8px;
@@ -4543,23 +4564,26 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
 
     var orderKey = String(orderObj.orderCode || orderObj.order_code || 'ARC');
     var alreadyUnlocked = (unlockedForKey === orderKey);
-    var alreadyPrinted = sec.classList.contains('band-open') && (typeof isPrintingBill === 'undefined' || !isPrintingBill);
+    var alreadyPrinted = sec.classList.contains('band-open');
+    var fadeCls = alreadyPrinted ? 'gar-loy-unit-fade printed' : 'gar-loy-unit-fade';
     var unitCls = alreadyPrinted ? 'print-unit printed' : 'print-unit';
 
     sec.innerHTML =
-      '<div id="gUnit16" class="' + unitCls + ' gar-loy-scene">' +
-        '<div id="garansiLoyaltyFlipStage" class="gar-loy-flip-inner ' + (alreadyUnlocked ? 'is-open' : '') + '">' +
-          '<div class="gar-loy-face gar-loy-face-back">' +
-            '<img src="' + cardBackSrc + '" alt="Loyalty Card Cover" class="w-full h-full object-cover block select-none pointer-events-none" />' +
-            '<div class="absolute inset-x-0 bottom-2.5 flex justify-center z-10 px-3">' +
-              '<button id="garansiLoyaltyUnlockBtn" type="button" class="gar-loy-unlock-btn px-4 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#D83162] border-2 border-[#F5B8CE] text-[11px] font-black shadow-md cursor-pointer">' +
-                String(cfg.garansiUnlockBtnText || '✨ Buka Loyalty Card Akuu~') +
-              '</button>' +
+      '<div id="gUnit16" class="' + fadeCls + '">' +
+        '<div class="gar-loy-scene">' +
+          '<div id="garansiLoyaltyFlipStage" class="gar-loy-flip-inner ' + (alreadyUnlocked ? 'is-open' : '') + '">' +
+            '<div class="gar-loy-face gar-loy-face-back">' +
+              '<img src="' + cardBackSrc + '" alt="Loyalty Card Cover" class="w-full h-full object-cover block select-none pointer-events-none" />' +
+              '<div class="absolute inset-x-0 bottom-2.5 flex justify-center z-10 px-3">' +
+                '<button id="garansiLoyaltyUnlockBtn" type="button" class="gar-loy-unlock-btn px-4 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#D83162] border-2 border-[#F5B8CE] text-[11px] font-black shadow-md cursor-pointer">' +
+                  String(cfg.garansiUnlockBtnText || '✨ Buka Loyalty Card Akuu~') +
+                '</button>' +
+              '</div>' +
             '</div>' +
-          '</div>' +
-          '<div id="gUnit17" class="' + unitCls + ' gar-loy-face gar-loy-face-front">' +
-            '<img src="' + cardFrontSrc + '" alt="Loyalty Card Stamps" class="w-full h-full object-cover block select-none pointer-events-none" />' +
-            bunnyOverlaysHtml +
+            '<div class="gar-loy-face gar-loy-face-front">' +
+              '<img src="' + cardFrontSrc + '" alt="Loyalty Card Stamps" class="w-full h-full object-cover block select-none pointer-events-none" />' +
+              bunnyOverlaysHtml +
+            '</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -4592,9 +4616,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
         if (unlockedForKey !== orderKey) {
           unlockedForKey = orderKey;
           playSoftFlipSfx();
-          var u17 = document.getElementById('gUnit17');
           var u18 = document.getElementById('gUnit18');
-          if (u17) u17.classList.add('printed');
           if (u18) u18.classList.add('printed');
           stage.classList.add('is-open');
           if (infoPanel) infoPanel.classList.add('is-visible');
