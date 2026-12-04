@@ -3092,26 +3092,126 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
         '</div>' +
         '<div class="border-t-2 border-dashed border-[#F3B6CD]"></div>' +
         '<div class="space-y-2.5 text-left">' +
-          '<div class="flex items-center justify-between">' +
-            '<div>' +
-              '<div id="bottomFeedbackHeading" class="text-[10.5px] font-black uppercase tracking-wider text-[#D83162]">🎀 KOTAK SARAN, KRITIK &amp; TESTIMONI</div>' +
-              '<div class="text-[9.5px] font-bold text-[#6D3B53]">Bagikan pengalamanmu langsung ke Mimin Archie!</div>' +
+          '<div id="garansiSentFeedbackSummary" class="hidden space-y-2"></div>' +
+          '<div id="garansiFeedbackFormWrap" class="space-y-2">' +
+            '<div class="flex items-center justify-between">' +
+              '<div>' +
+                '<div id="bottomFeedbackHeading" class="text-[10.5px] font-black uppercase tracking-wider text-[#D83162]">🎀 KOTAK SARAN, KRITIK &amp; TESTIMONI</div>' +
+                '<div class="text-[9.5px] font-bold text-[#6D3B53]">Bagikan pengalamanmu langsung ke Mimin Archie!</div>' +
+              '</div>' +
+              '<div id="garansiStarRatingWrap" class="flex items-center gap-0.5 text-sm cursor-pointer select-none">' +
+                '<span data-star="1" class="g-star text-amber-400">★</span>' +
+                '<span data-star="2" class="g-star text-amber-400">★</span>' +
+                '<span data-star="3" class="g-star text-amber-400">★</span>' +
+                '<span data-star="4" class="g-star text-amber-400">★</span>' +
+                '<span data-star="5" class="g-star text-amber-400">★</span>' +
+              '</div>' +
             '</div>' +
-            '<div id="garansiStarRatingWrap" class="flex items-center gap-0.5 text-sm cursor-pointer select-none">' +
-              '<span data-star="1" class="g-star text-amber-400">★</span>' +
-              '<span data-star="2" class="g-star text-amber-400">★</span>' +
-              '<span data-star="3" class="g-star text-amber-400">★</span>' +
-              '<span data-star="4" class="g-star text-amber-400">★</span>' +
-              '<span data-star="5" class="g-star text-amber-400">★</span>' +
-            '</div>' +
+            '<textarea id="garansiBottomFeedbackInput" rows="3" placeholder="Tulis kesan, saran, atau kritik manis kamu untuk Mimin Archie di sini..." ' +
+              'class="w-full p-2.5 rounded-xl bg-white border-2 border-[#F4A9C7] text-[11px] font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]"></textarea>' +
+            '<button id="submitBottomTicketFeedbackBtn" type="button" class="w-full py-2.5 rounded-xl btn-berry font-black text-xs cursor-pointer flex items-center justify-center gap-1.5">' +
+              '<span>💌 Kirim ke Mimin Archie</span>' +
+            '</button>' +
           '</div>' +
-          '<textarea id="garansiBottomFeedbackInput" rows="3" placeholder="Tulis kesan, saran, atau kritik manis kamu untuk Mimin Archie di sini..." ' +
-            'class="w-full p-2.5 rounded-xl bg-white border-2 border-[#F4A9C7] text-[11px] font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]"></textarea>' +
-          '<button id="submitBottomTicketFeedbackBtn" type="button" class="w-full py-2.5 rounded-xl btn-berry font-black text-xs cursor-pointer flex items-center justify-center gap-1.5">' +
-            '<span>💌 Kirim ke Mimin Archie</span>' +
-          '</button>' +
         '</div>';
       page2El.appendChild(bottomCard);
+
+      function escFb(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function getSentFeedbackList(orderCode, orderObj) {
+        var list = [];
+        var seen = {};
+        var pushUnique = function(entry) {
+          if (!entry || !entry.text) return;
+          var key = (entry.tsIso || '') + '|' + entry.text;
+          if (seen[key]) return;
+          seen[key] = true;
+          list.push(entry);
+        };
+        if (orderObj && orderObj.feedback) {
+          var raw = String(orderObj.feedback || '').trim();
+          if (raw && !raw.startsWith('[SURPRISE]:')) {
+            raw.split(/\s*\|\|\|\s*/).forEach(function(ch) {
+              var m = ch.match(/^\[(?:GARANSI_TESTI|CUST_TESTI)\|([^\]|]+)(?:\|R:(\d))?\]\s*(.*)$/s);
+              if (m && m[3]) {
+                pushUnique({ tsIso: m[1], stars: m[2] ? Number(m[2]) : Number(orderObj.rating || 5), text: m[3].trim() });
+              } else if (ch.trim()) {
+                pushUnique({ tsIso: orderObj.updatedAt || orderObj.createdAt || '', stars: Number(orderObj.rating || 5), text: ch.trim() });
+              }
+            });
+          }
+        }
+        try {
+          var savedRaw = localStorage.getItem('archie_garansi_sent_fb_' + String(orderCode || '').toUpperCase());
+          var arr = savedRaw ? JSON.parse(savedRaw) : [];
+          if (Array.isArray(arr)) arr.forEach(pushUnique);
+        } catch (_) {}
+        return list;
+      }
+
+      function saveLocalSentFeedback(orderCode, entry) {
+        if (!orderCode) return;
+        try {
+          var k = 'archie_garansi_sent_fb_' + String(orderCode).toUpperCase();
+          var prev = JSON.parse(localStorage.getItem(k) || '[]');
+          if (!Array.isArray(prev)) prev = [];
+          prev.push(entry);
+          localStorage.setItem(k, JSON.stringify(prev.slice(-20)));
+        } catch (_) {}
+      }
+
+      window.__renderGaransiSentFeedbackUI = function(orderObj, forceShowForm) {
+        var sumBox = document.getElementById('garansiSentFeedbackSummary');
+        var formWrap = document.getElementById('garansiFeedbackFormWrap');
+        if (!sumBox || !formWrap) return;
+        var code = (orderObj && (orderObj.orderCode || orderObj.order_code)) || (document.getElementById('orderCodeInput') || {}).value || '';
+        var list = getSentFeedbackList(code, orderObj);
+        if (list.length === 0) {
+          sumBox.classList.add('hidden');
+          formWrap.classList.remove('hidden');
+          return;
+        }
+        sumBox.classList.remove('hidden');
+        var cardsHtml = list.map(function(item, idx) {
+          var stStr = '⭐'.repeat(Math.max(1, Math.min(5, Number(item.stars) || 5)));
+          var seqLbl = list.length > 1 ? '<span class="px-1.5 py-0.5 rounded-md bg-[#FFE0EC] text-[#D83162] text-[9px] font-black">Kiriman #' + (idx + 1) + '</span>' : '';
+          var timeLbl = item.tsIso ? formatFullWibDateTime(item.tsIso) : '';
+          return '<div class="rounded-xl bg-white border border-[#F5C2D7] p-2.5 space-y-1 text-left">' +
+            '<div class="flex items-center justify-between gap-1.5">' +
+              '<div class="flex items-center gap-1.5">' + seqLbl + '<span class="text-[10px]">' + stStr + '</span></div>' +
+              (timeLbl ? '<span class="text-[8.5px] font-bold text-[#8E5670]">🕒 ' + escFb(timeLbl) + '</span>' : '') +
+            '</div>' +
+            '<div class="text-[11px] font-bold text-[#4A2036] leading-relaxed break-words">“' + escFb(item.text) + '”</div>' +
+          '</div>';
+        }).join('');
+        sumBox.innerHTML =
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="text-[10.5px] font-black uppercase tracking-wider text-emerald-700">✅ Pesan yang Sudah Kamu Kirim</div>' +
+            '<span class="text-[9.5px] font-extrabold text-[#8E5670]">' + list.length + ' kiriman</span>' +
+          '</div>' +
+          '<div class="space-y-1.5">' + cardsHtml + '</div>' +
+          (forceShowForm
+            ? '<div class="pt-1 border-t border-dashed border-[#F5B8CE] text-[10px] font-black text-[#D83162] text-center">✍️ Tulis pesan tambahanmu di bawah yaa~</div>'
+            : '<div class="pt-2 border-t border-dashed border-[#F5B8CE] flex flex-col items-center gap-1.5 text-center">' +
+                '<div class="text-[11px] font-black text-[#4A2036]">Mau kirim lagi? 🌸</div>' +
+                '<button id="garansiSendAgainBtn" type="button" class="px-4 py-1.5 rounded-full bg-white hover:bg-[#FFE0EC] border-2 border-[#D83162] text-[#D83162] text-[11px] font-black cursor-pointer transition">✍️ Kirim Pesan / Testimoni Lagi</button>' +
+              '</div>');
+        if (forceShowForm) {
+          formWrap.classList.remove('hidden');
+        } else {
+          formWrap.classList.add('hidden');
+          var againBtn = document.getElementById('garansiSendAgainBtn');
+          if (againBtn) {
+            againBtn.addEventListener('click', function() {
+              window.__renderGaransiSentFeedbackUI(orderObj, true);
+              var ta = document.getElementById('garansiBottomFeedbackInput');
+              if (ta) ta.focus();
+            });
+          }
+        }
+      };
 
       var selectedStars = 5;
       bottomCard.querySelectorAll('.g-star').forEach(function(stEl) {
@@ -3136,7 +3236,9 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
         var code = ord.orderCode || ord.order_code || (document.getElementById('orderCodeInput') || {}).value || '';
         var pin = ord.accessPin || ord.access_pin || (document.getElementById('orderPinInput') || {}).value || '';
         var nowIso = new Date().toISOString();
-        var taggedFb = '[GARANSI_TESTI|' + nowIso + '] ' + fbVal;
+        var newChunk = '[GARANSI_TESTI|' + nowIso + '|R:' + selectedStars + '] ' + fbVal;
+        var prevFb = String(ord.feedback || '').trim();
+        var combinedFb = (prevFb && !prevFb.startsWith('[SURPRISE]:')) ? (prevFb + ' ||| ' + newChunk) : newChunk;
         var savedOk = false;
 
         try {
@@ -3144,7 +3246,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
             var res = await callSupabaseRpc('submit_warranty_feedback', {
               p_order_code: String(code).trim(),
               p_pin: String(pin).trim(),
-              p_feedback_text: taggedFb,
+              p_feedback_text: combinedFb,
               p_rating: selectedStars
             });
             if (res && res.ok === true) savedOk = true;
@@ -3155,7 +3257,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
           try {
             var client = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
             if (client) {
-              var upd = await client.from('orders').update({ feedback: taggedFb, rating: selectedStars }).eq('id', ord.id);
+              var upd = await client.from('orders').update({ feedback: combinedFb, rating: selectedStars }).eq('id', ord.id);
               if (!upd.error) savedOk = true;
             }
           } catch (e2) {}
@@ -3166,9 +3268,13 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
           showToast('Gagal menyimpan testimoni sementara, coba klik kirim lagi yaa Kak! 🥺', 'camShock');
           return;
         }
+        if (ord) ord.feedback = combinedFb;
+        saveLocalSentFeedback(code, { tsIso: nowIso, stars: selectedStars, text: fbVal });
         if (fbInput) fbInput.value = '';
+        window.__renderGaransiSentFeedbackUI(ord, false);
+        var sentCount = getSentFeedbackList(code, ord).length;
         launchConfetti(26);
-        sendTelegramNotification('💌 <b>Testimoni Baru (Web Garansi)</b>\n📦 Kode: <code>' + (code || '-') + '</code>\n⭐ Rating: ' + selectedStars + '/5\n💬 Pesan: ' + fbVal);
+        sendTelegramNotification('💌 <b>Testimoni Baru (Web Garansi' + (sentCount > 1 ? (' • Kiriman ke-' + sentCount) : '') + ')</b>\n📦 Kode: <code>' + (code || '-') + '</code>\n⭐ Rating: ' + selectedStars + '/5\n💬 Pesan: ' + fbVal);
         showToast('💌 Terima kasih banyak Kak! Testimoni kamu sudah masuk ke Wall of Love Mimin Archie~ 🐰💗', 'camHappy');
       });
     }
@@ -3203,6 +3309,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
       var firstIso = getOrPersistFirstPrintedIso(order);
       var fpVal = document.getElementById('billFirstPrintedVal');
       if (fpVal) fpVal.textContent = formatFullWibDateTime(firstIso);
+      if (typeof window.__renderGaransiSentFeedbackUI === 'function') window.__renderGaransiSentFeedbackUI(order, false);
 
       // Parse Waktu Resmi Lunas (PAID_AT) & Waktu Resmi Pengiriman Archie (DELIV_AT)
       var rawPlan = String((order && (order.rawPlanLabel || order.plan_label)) || '');
