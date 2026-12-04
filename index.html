@@ -4542,7 +4542,8 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
     sec.innerHTML =
       '<div id="garansiLoyaltyFlipStage" class="gar-loy-flip-stage ' + (alreadyUnlocked ? 'is-open' : '') + '">' +
         // BACK FACE: User custom 1.png ("Loyalty Card" + Sparxie polka-dot ribbon)
-        '<div id="garansiLoyaltyBackFace" class="gar-loy-card-frame gar-loy-face-back" style="' + (alreadyUnlocked ? 'display:none;' : '') + 'background-image:url(' + JSON.stringify(cardBackSrc) + ');">' +
+        '<div id="garansiLoyaltyBackFace" class="gar-loy-card-frame gar-loy-face-back" style="' + (alreadyUnlocked ? 'display:none;' : '') + '">' +
+          '<img src="' + cardBackSrc + '" alt="Loyalty Card Cover" class="w-full h-full object-cover block select-none pointer-events-none" />' +
           '<div class="gar-loy-shimmer"></div>' +
           '<div id="gUnit16" class="' + unitCls + ' absolute inset-x-0 bottom-3 flex justify-center z-10 px-3">' +
             '<button id="garansiLoyaltyUnlockBtn" type="button" class="gar-loy-unlock-btn px-4 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#D83162] border-2 border-[#F5B8CE] text-[11px] font-black shadow-lg cursor-pointer">' +
@@ -4552,7 +4553,8 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
         '</div>' +
         // FRONT FACE: User custom 2.png ("Dearest, Customer" + 7 exact bunny slots) + bottom info strip
         '<div id="garansiLoyaltyFrontFace" class="gar-loy-face-front-wrap space-y-2" style="' + (alreadyUnlocked ? '' : 'display:none;') + '">' +
-          '<div id="gUnit17" class="' + unitCls + ' gar-loy-card-frame" style="background-image:url(' + JSON.stringify(cardFrontSrc) + ');">' +
+          '<div id="gUnit17" class="' + unitCls + ' gar-loy-card-frame">' +
+            '<img src="' + cardFrontSrc + '" alt="Loyalty Card Stamps" class="w-full h-full object-cover block select-none pointer-events-none" />' +
             bunnyOverlaysHtml +
           '</div>' +
           '<div id="gUnit18" class="' + unitCls + ' rounded-[20px] bg-gradient-to-br from-[#FFF9FB] to-[#FFF0F6] border border-[#F5B8CE] p-2.5 space-y-2 shadow-sm">' +
