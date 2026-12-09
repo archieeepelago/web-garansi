@@ -745,6 +745,11 @@
             <span>🎟️</span>
             <span id="txtCheckOrderBtn">BUKA BILL &amp; TIKET GARANSI AKUU~</span>
           </button>
+          <div class="mt-3 flex items-center justify-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F5C2D7] text-[10.5px] font-extrabold text-[#7A4961]">
+              <span>🕐</span> <span>Jam Operasional: <b class="text-[#D83162]">10:45 – 02:45 WIB</b></span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -1281,6 +1286,7 @@ const SUPABASE_URL = "https://xtpganxptyaxeydqxnky.supabase.co";
       const cleanPlan = rawPlan
         .replace(/\s*\[GARANSI:[^\]]+\]/gi, '')
         .replace(/\s*\[SURPRISE:[^\]]+\]/gi, '')
+        .replace(/\s*\|(?:GW_CODE|GW_SAVED|PELIPUR_CODE|PELIPUR_SAVED|PELIPUR_STAMP|CUST_DATA|CUST_DISC|CUST_SAVED|CUST_FINAL|PLAN_B|LOY_CODE|REPLACES_ORDER):[^|]*/gi, '')
         .trim() || '1 Bulan';
 
       const createdMs = raw.created_at ? new Date(raw.created_at).getTime() : Date.now();
